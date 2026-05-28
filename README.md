@@ -26,34 +26,118 @@ The same `DVDCollection` domain class backs both UIs, demonstrating the **separa
 
 ## Architecture
 
+### Class diagram
+
+```mermaid
+classDiagram
+    class DVD {
+        -String title
+        -String rating
+        -int runningTime
+        +DVD(title, rating, runningTime)
+        +getTitle() String
+        +getRating() String
+        +getRunningTime() int
+        +setTitle(String)
+        +setRating(String)
+        +setRunningTime(int)
+        +toString() String
+    }
+
+    class DVDCollection {
+        -ArrayList~DVD~ dvds
+        -String filename
+        +add(DVD)
+        +remove(int)
+        +modify(int, DVD)
+        +load(String filename)
+        +save(String filename)
+        +getDVDs() ArrayList~DVD~
+        +size() int
+    }
+
+    class DVDUserInterface {
+        <<interface>>
+        +processCommands()
+        +getFile()
+        +displayDVDs()
+    }
+
+    class DVDConsoleUI {
+        -DVDCollection dvdlist
+        +processCommands()
+        +getFile()
+        +displayDVDs()
+    }
+
+    class DVDGUI {
+        -DVDCollection dvdlist
+        -JFrame mainPanel
+        -ImageIcon defaultImageIcon
+        -JList~String~ dvdJList
+        +processCommands()
+        +getFile()
+        +displayDVDs()
+        -updateImagePanel()
+    }
+
+    class DVDManager {
+        +main(String[] args)
+    }
+
+    DVDUserInterface <|.. DVDConsoleUI : implements
+    DVDUserInterface <|.. DVDGUI : implements
+    DVDCollection o-- "0..*" DVD : contains
+    DVDConsoleUI --> DVDCollection : uses
+    DVDGUI --> DVDCollection : uses
+    DVDManager ..> DVDConsoleUI : creates
+    DVDManager ..> DVDGUI : creates
 ```
-                 ┌─────────────────────────┐
-                 │   DVD (domain object)   │
-                 │   title, rating, time   │
-                 └────────────┬────────────┘
-                              │
-                 ┌────────────▼────────────┐
-                 │     DVDCollection       │
-                 │   ArrayList<DVD> + ops  │
-                 │   load / save / find    │
-                 └────────────┬────────────┘
-                              │
-                 ┌────────────▼────────────┐
-                 │   DVDUserInterface      │
-                 │   (interface contract)  │
-                 └────┬───────────────┬────┘
-                      │               │
-       ┌──────────────▼───┐       ┌──▼───────────────┐
-       │   DVDConsoleUI   │       │     DVDGUI       │
-       │   text menu      │       │  Swing, custom   │
-       │                  │       │  dark theme      │
-       └──────────────────┘       └──────────────────┘
-                              │
-                 ┌────────────▼────────────┐
-                 │      DVDManager         │
-                 │   main() entry point    │
-                 └─────────────────────────┘
+
+### Sequence — Load → Display → Edit → Save
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as DVDUserInterface<br/>(GUI or Console)
+    participant Coll as DVDCollection
+    participant FS as FileSystem
+    participant Domain as DVD
+
+    User->>UI: Start app
+    UI->>UI: getFile()
+    User-->>UI: filename
+    UI->>Coll: load(filename)
+    Coll->>FS: read lines
+    FS-->>Coll: "TITLE,RATING,RUNTIME"
+    loop For each line
+        Coll->>Domain: new DVD(title, rating, runtime)
+        Domain->>Domain: validate fields
+        Domain-->>Coll: DVD instance
+        Note over Coll: add to ArrayList
+    end
+    Coll-->>UI: load complete
+    UI->>UI: displayDVDs()
+    UI-->>User: shows collection
+
+    User->>UI: Add / Modify / Remove
+    UI->>Coll: mutate collection
+    Coll-->>UI: updated state
+    UI-->>User: refreshed view
+
+    User->>UI: Save
+    UI->>Coll: save(filename)
+    loop For each DVD
+        Coll->>Domain: toString()
+        Domain-->>Coll: "TITLE,RATING,RUNTIME"
+    end
+    Coll->>FS: write lines
+    FS-->>Coll: success
+    Coll-->>UI: saved
+    UI-->>User: confirm
 ```
+
+### File responsibilities
 
 | File | Responsibility |
 | --- | --- |
