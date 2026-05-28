@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generic movie placeholder icon. Public domain (CC0). Replace with your own cover art for local use. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect width="256" height="256" fill="#222831"/>
+  <rect x="20" y="36" width="216" height="184" rx="12" fill="#393E46" stroke="#00ADB5" stroke-width="3"/>
+  <!-- Filmstrip top -->
+  <g fill="#222831">
+    <rect x="20" y="36" width="216" height="20"/>
+    <rect x="20" y="200" width="216" height="20"/>
+  </g>
+  <!-- Sprocket holes -->
+  <g fill="#EEEEEE">
+    <circle cx="40" cy="46" r="4"/><circle cx="64" cy="46" r="4"/><circle cx="88" cy="46" r="4"/>
+    <circle cx="112" cy="46" r="4"/><circle cx="136" cy="46" r="4"/><circle cx="160" cy="46" r="4"/>
+    <circle cx="184" cy="46" r="4"/><circle cx="208" cy="46" r="4"/>
+    <circle cx="40" cy="210" r="4"/><circle cx="64" cy="210" r="4"/><circle cx="88" cy="210" r="4"/>
+    <circle cx="112" cy="210" r="4"/><circle cx="136" cy="210" r="4"/><circle cx="160" cy="210" r="4"/>
+    <circle cx="184" cy="210" r="4"/><circle cx="208" cy="210" r="4"/>
+  </g>
+  <!-- Center play triangle -->
+  <polygon points="105,95 105,161 165,128" fill="#00ADB5"/>
+  <text x="128" y="200" font-family="monospace" font-size="14" fill="#EEEEEE" text-anchor="middle" opacity="0.6">DVD</text>
+</svg>
